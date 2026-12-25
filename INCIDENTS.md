@@ -96,3 +96,28 @@ for each lead is quick.
 **Test:** `test/list.test.js` adds 20 leads and checks that the API uses only 2 queries:
 one for the signed-in user and one for the list. It also checks the owner names and note
 counts. It failed before the fix and passes now.
+
+
+
+## 6. Duplicate leads and thank-you emails
+
+**How I found it:** I used Claude to help trace this one. The form sends a
+`submission_id` with each enquiry, but the server only stored it and never checked it.
+My test sent the same enquiry three times and got 3 leads instead of 1.
+
+**Cause:** When someone taps Send twice, both requests have the same `submission_id`,
+but nothing stopped the second one. The email was also sent before the lead was saved,
+so every tap sent an email.
+
+**Fix:** `006_unique_submission_id.sql` adds a unique index, so the database refuses a
+second copy. This works even when two copies of the server get the requests at the same
+time. The server now saves first and only emails if the lead is new. The Send button is
+also disabled while sending. The migration merges old duplicates into the first lead and
+keeps their notes and owner.
+
+**Trade-off:** If the email fails after the lead is saved, a retry will not send it
+again. I chose this because losing a lead is worse than missing a thank-you email.
+
+**Test:** `test/duplicates.test.js` checks that repeated sends create one lead and one
+email, and that the migration merges old duplicates. Both tests failed before the fix
+and pass now.
