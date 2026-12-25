@@ -59,3 +59,23 @@ and pass now.
 
 
 
+## 4. Leads today counter drops to zero
+
+**How I found it:** I restarted the server and the Dashboard counter went back to 0,
+even though today's leads were still in the list. In `server/app.js` I saw that the
+count was a variable, `let leadsToday = 0`.
+
+**Cause:** The count was kept in the server's memory, not in the database. On the live
+site, AWS Lambda runs several copies of the server. Each copy has its own count, and a
+new copy starts at 0. A laptop runs only one copy, so the problem does not show there.
+The day also changed at midnight UTC on the live server, not midnight in India.
+
+**Fix:** I removed the variable. `/api/stats` now counts the leads in the database that
+were created since midnight IST, so every copy gives the same number.
+
+**Test:** `test/stats.test.js` adds leads straight to the database, as if another copy
+had saved them, and checks that only today's IST leads are counted. It failed before the
+fix and passes now.
+
+
+
