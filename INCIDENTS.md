@@ -36,3 +36,26 @@ production and will not run again. Notes added after 003 are not changed. I also
 
 **Test:** `test/notes.test.js` adds an old note that only has `body`, runs the
 migration and checks that its text shows. It failed before the fix and passes now.
+
+
+
+## 3. Manager sees another team's leads
+
+**How I found it:** I signed in as Meera Shah, the accounts manager. Her list showed
+all 400 leads, including the sales ones. I then checked `server/lib/access.js`, which
+decides who can see which leads.
+
+**Cause:** Admins and managers were treated as the same, so managers got every lead.
+Opening a lead or adding a note also looked it up only by its ID and never checked the
+team, so a user could reach any lead by its ID.
+
+**Fix:** Managers now only get leads where the team matches their own. I also added
+`findLead` in `server/app.js`, which uses the same rule for opening a lead and adding a
+note. If the user is not allowed to see the lead, they get a 404.
+
+**Test:** `test/access.test.js` checks that an accounts manager lists only accounts
+leads, and cannot open or add notes to a sales lead. Both tests failed before the fix
+and pass now.
+
+
+
