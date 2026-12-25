@@ -79,3 +79,20 @@ fix and passes now.
 
 
 
+## 5. Leads list is slow
+
+**How I found it:** I read the `/api/leads` code in `server/app.js` and saw database
+queries inside a loop over the leads. My test counted 23 queries for only 20 leads.
+
+**Cause:** The list ran one query to get the leads, then up to 2 more for every lead:
+one for the owner's name and one to count its notes. The README says each query takes
+about 10 ms on the live site. With the 400 sample leads that is 669 queries, or about
+6.7 seconds. On a laptop the database is a local file, so the delay does not show.
+
+**Fix:** The list now gets the leads, owner names and note counts in one query. I also
+added an index on `notes.lead_id` in `005_notes_lead_index.sql`, so counting the notes
+for each lead is quick.
+
+**Test:** `test/list.test.js` adds 20 leads and checks that the API uses only 2 queries:
+one for the signed-in user and one for the list. It also checks the owner names and note
+counts. It failed before the fix and passes now.
