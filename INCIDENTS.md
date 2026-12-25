@@ -1,6 +1,8 @@
 # Incidents
 
-I used Claude to help write causes and fixes. I ran each test before and after the fix.
+I used Claude heavily on this assignment. It pointed out most of the causes and suggested
+the code. I set up the app, applied each fix, ran the tests and checked the results. The
+full chat is in TRANSCRIPT.md.
 
 ## 1. Late-night leads missing from the summary
 
