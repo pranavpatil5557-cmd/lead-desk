@@ -1,12 +1,14 @@
 # Incidents
 
+I used Claude to help write causes and fixes. I ran each test before and after the fix.
+
 ## 1. Late-night leads missing from the summary
 
 **How I found it:** I read `server/lib/digest.js` and saw that the end time had
 `+05:30` but the start time had no timezone. I wrote a test that runs in UTC, like
 the live server. It showed the summary starting at 5:30 AM IST instead of 12:00 AM.
 
-**Cause:** The README says the server clock is in IST because it runs in Mumbai, but
+**Cause:** The README said the server clock is in IST because it runs in Mumbai, but
 AWS Lambda uses UTC in every region. Midnight UTC is 5:30 AM IST, so leads that came
 in between 12:00 AM and 5:30 AM were left out. It works on a laptop in India because
 the laptop's clock is already in IST.
